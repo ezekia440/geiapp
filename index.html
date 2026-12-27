@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEI</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;padding-bottom:80px;color:#111b21;background:#ece5dd url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&q=50') center/cover fixed}
+#curtain{position:fixed;inset:0;z-index:99999;display:flex;pointer-events:none}
+#curtain div{flex:1;background:#075e54;display:flex;align-items:center;transition:transform 1.1s ease}
+#curtain .left{justify-content:flex-end}#curtain .right{justify-content:flex-start}
+#curtain span{color:#fff;font-size:52px;font-weight:800;letter-spacing:6px}
+#curtain.open .left{transform:translateX(-100%)}
+#curtain.open .right{transform:translateX(100%)}
+header{background:#075e54;color:#fff;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px #0004}
+header h1{margin:0;font-size:24px;letter-spacing:3px;cursor:pointer;user-select:none}
+header select{width:auto;padding:7px;border-radius:20px;border:0;background:#128c7e;color:#fff}
+.hero{height:210px;background:#075e54 url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&q=50') center/cover;position:relative}
+.hero h2{position:absolute;bottom:0;left:0;right:0;margin:0;padding:38px 16px 13px;color:#fff;font-size:20px;background:linear-gradient(transparent,#000c)}
+#announcement{background:#fff3cd;margin:12px;padding:12px;border-radius:12px;font-weight:700}
+#announcement.emergency{background:#c62828;color:#fff;font-size:18px;text-align:center}
+.box{background:#ffffff;margin:12px;padding:16px;border-radius:18px;box-shadow:0 1px 3px #0003}
+input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #d1d7db;border-radius:24px;font-size:16px;background:#f0f2f5;outline:none}
+input:focus,textarea:focus{border-color:#25d366;background:#fff}
+button{background:#25d366;color:#fff;border:0;font-weight:700;cursor:pointer;box-shadow:0 1px 2px #0003}
+.gray{background:#8696a0}.red{background:#ea0038}.orange{background:#f59e0b}.blue{background:#128c7e}
+.pass{position:relative}.pass span{position:absolute;right:16px;top:18px;font-size:19px;cursor:pointer}
+.roles,.vehicles{display:flex;gap:10px}
+.role,.vehicle{flex:1;border:3px solid #e9edef;border-radius:16px;text-align:center;padding:8px;background:#f0f2f5;cursor:pointer;overflow:hidden;font-weight:700;color:#075e54}
+.role img,.vehicle img{width:100%;height:92px;object-fit:cover;border-radius:12px;background:#d9fdd3;margin-bottom:6px}
+.role.selected,.vehicle.selected{border-color:#25d366;background:#d9fdd3}
+.card{border:1px solid #e9edef;border-radius:14px;padding:12px;margin:10px 0;background:#f0f2f5}
+.rules{background:#fff8e1;border:1px solid #f0c040;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
+.rules li{margin:6px 0}
+.rules label{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.rules input{width:auto;margin-top:4px}
+.small{color:#667781}.hide{display:none!important}.avatar{font-size:58px;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#d9fdd3;border-radius:14px;padding:14px;text-align:center;color:#075e54}
+.stat b{font-size:23px;display:block}
+#imgPreview{width:100%;max-height:220px;object-fit:cover;border-radius:14px}
+#codeBox{height:180px;font-family:monospace;font-size:11px;border-radius:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffff;display:flex;box-shadow:0 -1px 5px #0003;z-index:9999}
+nav button{flex:1;background:#ffffff;color:#667781;border-radius:0;margin:0;padding:11px 2px;font-size:13px;box-shadow:none}
+nav button.active{color:#075e54;border-top:3px solid #25d366}
+.tabs{display:flex;gap:8px}.tabs button{background:#e9edef;color:#111b21;box-shadow:none}
+.tabs button.active{background:#075e54;color:#fff}
+</style></head><body>
+<div id="curtain"><div class="left"><span>GE</span></div><div class="right"><span>I</span></div></div>
+
+<header><h1 id="logo" onclick="secretTap()">GEI</h1>
+<select onchange="setLang(this.value)"><option value="sw">Kiswahili</option><option value="en">English</option></select></header>
+<div class="hero" id="heroBg">
+<h2 data-sw="Safari yako, haraka na salama" data-en="Your ride, fast and safe">Safari yako, haraka na salama</h2></div>
+<div id="announcement" class="hide"></div>
+
+<div id="authBox" class="box">
+<h3 style="text-align:center;color:#075e54">Wewe ni nani?</h3>
+<div class="roles">
+<div class="role selected" id="rolePassenger" onclick="setRoleTab('passenger')">
+<img id="imgPassenger" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=50">Abiria</div>
+<div class="role" id="roleDriver" onclick="setRoleTab('driver')">
+<img id="imgDriver" src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=300&q=50">Dereva</div>
+</div>
+<div class="tabs">
+<button id="modeLogin" class="active" onclick="setMode(false)">Ingia</button>
+<button id="modeRegister" onclick="setMode(true)">Jisajili</button>
+</div>
+<div id="registerFields" class="hide">
+<input id="name" placeholder="Jina kamili"><input id="phone" placeholder="Namba ya simu" type="tel">
+<div id="driverFields" class="hide">
+<div class="vehicles">
+<div class="vehicle selected" id="regPikipiki" onclick="setRegVehicle('pikipiki')">
+<img id="imgRegP" src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=300&q=50">Pikipiki</div>
+<div class="vehicle" id="regBajaji" onclick="setRegVehicle('bajaji')">
+<img id="imgRegB" alt="Bajaji">Bajaji</div>
+</div>
+<input id="plate" placeholder="Plate No.">
+<input id="station" placeholder="Kituo chako (mfano: Mwenge)">
+<div class="rules"><b>Sheria za Dereva wa GEI</b>
+<ul>
+<li>Plate No. na kituo lazima viwe vya kweli</li>
+<li>Lipa TZS 15,000 kwa mwezi, account ikikosa malipo inafungwa</li>
+<li>Vaa helmet wewe na abiria, endesha kwa usalama</li>
+<li>Usitoze bei zaidi ya iliyoonyeshwa kwenye app</li>
+<li>Washa GPS ukiwa kazini ili abiria akuone</li>
+<li>Ukikubali order, mfikie abiria au mpigie simu</li>
+<li>Ukivunja sheria, admin anaweza kukufungia account</li>
+</ul>
+<label><input type="checkbox" id="agreeRules"> Nimezisoma na nakubali sheria zote</label>
+</div>
+</div></div>
+<input id="email" placeholder="Email" type="email">
+<div class="pass"><input id="password" placeholder="Password" type="password">
+<span onclick="togglePass()">👁️</span></div>
+<button id="authBtn" onclick="doAuth()">Ingia</button>
+<p id="msg" class="small"></p></div>
+
+<div id="profileBox" class="box hide"><div class="avatar">👤</div>
+<h2 id="profileName" style="text-align:center"></h2>
+<p id="profileEmail" style="text-align:center" class="small"></p>
+<p id="profileRole" style="text-align:center"></p>
+<button onclick="enterApp()">Ingia Ndani</button>
+<button class="red" onclick="logout()">Toka</button></div>
+
+<div id="appBox" class="hide">
+<section id="pageHome">
+<div id="adminBox" class="box hide"><h3>Control ya Admin</h3>
+<button class="gray" onclick="closeAdmin()">Funga</button>
+<button class="blue" onclick="loadAdmin()">Refresh Taarifa Zote</button>
+<div class="stats" id="stats"></div>
+
+<h4>Tangazo / Dharura</h4>
+<select id="annType">
+<option value="normal">Tangazo la kawaida</option>
+<option value="emergency">DHARURA</option>
+</select>
+<input id="annText" placeholder="Andika tangazo...">
+<button class="red" onclick="saveAnnouncement()">Tuma kwa Wote</button>
+<button class="gray" onclick="clearAnnouncement()">Ondoa Tangazo</button>
+
+<h4>Picha za App</h4>
+<select id="imgTarget">
+<option value="background">Background yote</option>
+<option value="passenger">Abiria</option>
+<option value="driver">Dereva</option>
+<option value="pikipiki">Pikipiki</option>
+<option value="bajaji">Bajaji</option>
+</select>
+<input id="imgFile" type="file" accept="image/*" onchange="previewImage()">
+<img id="imgPreview" class="hide">
+<button onclick="saveImage()">Hifadhi Picha</button>
+<button class="red" onclick="removeImage()">Toa Picha</button>
+
+<h4>Code Yangu</h4>
+<button class="blue" onclick="showCode()">Onyesha Code</button>
+<textarea id="codeBox" readonly placeholder="Code itaonekana hapa"></textarea>
+<button onclick="copyCode()">Copy Code</button>
+<button class="orange" onclick="downloadCode()">Download index.html</button>
+
+<h4>Bei kwa Kilomita (TZS/km)</h4>
+<input id="pricePikipiki" type="number" placeholder="Pikipiki TZS/km">
+<input id="priceBajaji" type="number" placeholder="Bajaji TZS/km">
+<button onclick="savePrices()">Hifadhi Bei</button>
+<h4>Namba ya Malipo ya Madereva</h4>
+<input id="payNumber" placeholder="Lipa Namba / Simu"><input id="payName" placeholder="Jina la mpokeaji">
+<button onclick="savePayNumber()">Hifadhi Namba ya Malipo</button>
+<h4>Malipo Yote</h4><div id="allPayments"></div>
+<h4>Watumiaji Wote</h4>
+<input id="searchUser" placeholder="Tafuta jina, simu au Plate No." oninput="renderUsers()">
+<div id="allUsers"></div>
+<h4>Order Zote</h4><div id="allRides"></div>
+<h4>Msaada Wote</h4><div id="allSupport"></div></div>
+
+<div id="passengerBox" class="box hide">
+<div class="vehicles">
+<div class="vehicle selected" id="cardPikipiki" onclick="chooseVehicle('pikipiki')">
+<img id="imgCardP" src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=300&q=50">Pikipiki</div>
+<div class="vehicle" id="cardBajaji" onclick="chooseVehicle('bajaji')">
+<img id="imgCardB" alt="Bajaji">Bajaji</div>
+</div>
+<input id="fromPlace" placeholder="Anapotoka">
+<input id="toPlace" placeholder="Anapoenda">
+<button class="blue" onclick="calcDistance()">Kokotoa Umbali na Bei</button>
+<p id="distanceText" class="small"></p>
+<button onclick="requestRide()">Omba Dereva</button></div>
+
+<div id="driverBox" class="box hide">
+<div class="card"><h4>Malipo ya Dereva</h4><p id="payInfo">Inaload...</p>
+<input id="payCode" placeholder="Code ya muamala">
+<button class="orange" onclick="submitPayment()">Nimelipa, Tuma Code</button>
+<p id="payStatus" class="small"></p></div>
+<input id="myStation" placeholder="Kituo changu">
+<button class="blue" onclick="saveStation()">Hifadhi Kituo</button>
+<button class="orange" onclick="shareLocation()">Tuma Mahali Nilipo (GPS)</button>
+<h3>Order Mpya</h3><button class="blue" onclick="loadPending()">Refresh Order</button>
+<div id="pendingRides"></div></div>
+</section>
+
+<section id="pageOrders" class="hide"><div class="box"><h3>Order Zangu</h3>
+<button class="blue" onclick="loadMyOrders()">Refresh</button><div id="myOrders"></div></div></section>
+<section id="pageDrivers" class="hide"><div class="box"><h3>Madereva na Vituo</h3>
+<button class="blue" onclick="loadDrivers()">Refresh</button><div id="driversList"></div></div></section>
+<section id="pageHelp" class="hide"><div class="box"><h3>Msaada</h3>
+<textarea id="helpText" placeholder="Andika ujumbe wako..."></textarea>
+<button onclick="sendHelp()">Tuma</button>
+<button class="blue" onclick="loadMyHelp()">Refresh Majibu</button><div id="myHelp"></div></div></section>
+</div>
+
+<nav id="bottomNav" class="hide">
+<button class="active" onclick="showPage('Home',this)">Nyumbani</button>
+<button onclick="showPage('Orders',this)">Order</button>
+<button onclick="showPage('Drivers',this)">Madereva</button>
+<button onclick="showPage('Help',this)">Msaada</button></nav>
+
+<script>
+setTimeout(()=>{document.getElementById("curtain").classList.add("open");
+setTimeout(()=>document.getElementById("curtain").remove(),1300);},900);
+const BAJAJ_SVG="data:image/svg+xml;utf8,"+encodeURIComponent(
+`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+<rect width="300" height="200" fill="#d9fdd3"/>
+<path d="M55 150 L70 70 Q75 45 110 42 L190 42 Q225 45 235 80 L245 150 Z" fill="#f7b500" stroke="#111" stroke-width="5"/>
+<path d="M82 78 L92 55 L150 55 L150 105 L78 105 Z" fill="#bfe8ff" stroke="#111" stroke-width="4"/>
+<path d="M160 55 L198 55 Q218 58 226 82 L230 105 L160 105 Z" fill="#bfe8ff" stroke="#111" stroke-width="4"/>
+<rect x="55" y="118" width="190" height="34" rx="10" fill="#111"/>
+<circle cx="82" cy="158" r="24" fill="#111"/><circle cx="82" cy="158" r="10" fill="#ddd"/>
+<circle cx="222" cy="158" r="24" fill="#111"/><circle cx="222" cy="158" r="10" fill="#ddd"/>
+<circle cx="150" cy="132" r="12" fill="#fff7ae" stroke="#111" stroke-width="3"/>
+</svg>`);
+const API_KEY="AIzaSyD0RnJ4vUVt9l_9Ifc02Ghmq4NLwSm91y0",PROJECT="gei-3d920",ADMIN="ezekiasecretcoder@gmail.com";
+const FS=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const DEFAULT_IMG={
+background:"https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&q=50",
+passenger:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=50",
+driver:"https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=300&q=50",
+pikipiki:"https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=300&q=50",
+bajaji:BAJAJ_SVG};
+let token=localStorage.getItem("geiToken")||"",uid=localStorage.getItem("geiUid")||"",
+myEmail=localStorage.getItem("geiEmail")||"",myData=null,isRegister=false,usersCache=[],taps=0,tapTimer=null,
+selectedRole="passenger",regVehicle="pikipiki",rideVehicle="pikipiki",newImageData="",
+prices={pikipiki:1000,bajaji:1500},tripKm=0,tripPrice=0;
+const $=id=>document.getElementById(id);
+function applyImages(m){m=m||{};
+if(m.bajaji&&m.bajaji.includes("unsplash"))m.bajaji="";
+const bg=m.background||DEFAULT_IMG.background;
+document.body.style.background=`#ece5dd url('${bg}') center/cover fixed`;
+$("heroBg").style.background=`#075e54 url('${bg}') center/cover`;
+$("imgPassenger").src=m.passenger||DEFAULT_IMG.passenger;
+$("imgDriver").src=m.driver||DEFAULT_IMG.driver;
+$("imgRegP").src=$("imgCardP").src=m.pikipiki||DEFAULT_IMG.pikipiki;
+$("imgRegB").src=$("imgCardB").src=m.bajaji||DEFAULT_IMG.bajaji;
+try{localStorage.setItem("geiImages",JSON.stringify(m));}catch(e){}}
+try{applyImages(JSON.parse(localStorage.getItem("geiImages")||"{}"));}catch(e){}
+async function loadImages(){try{const m=await getDoc("settings/images");if(m)applyImages(m);}catch(e){}}
+function previewImage(){const f=$("imgFile").files[0];if(!f)return;
+const img=new Image();img.onload=()=>{
+const scale=Math.min(1,900/img.width),c=document.createElement("canvas");
+c.width=img.width*scale;c.height=img.height*scale;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+newImageData=c.toDataURL("image/jpeg",0.65);
+$("imgPreview").src=newImageData;$("imgPreview").classList.remove("hide");};
+img.src=URL.createObjectURL(f);}
+async function saveImage(){if(!newImageData)return alert("Chagua picha kwanza");
+await patchDoc("settings/images",{[$("imgTarget").value]:newImageData});
+alert("Picha imehifadhiwa");loadImages();}
+async function removeImage(){await patchDoc("settings/images",{[$("imgTarget").value]:""});
+newImageData="";$("imgPreview").classList.add("hide");
+alert("Picha imetolewa");loadImages();}
+function myCode(){return "<!DOCTYPE html>\n"+document.documentElement.outerHTML;}
+function showCode(){$("codeBox").value=myCode();}
+async function copyCode(){showCode();await navigator.clipboard.writeText($("codeBox").value);
+alert("Code ime-copyiwa");}
+function downloadCode(){const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([myCode()],{type:"text/html"}));
+a.download="index.html";a.click();}
+function secretTap(){taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,2500);
+if(taps>=5){taps=0;
+if(myEmail===ADMIN&&myData){$("passengerBox").classList.add("hide");$("driverBox").classList.add("hide");
+$("adminBox").classList.remove("hide");window.scrollTo(0,0);
+$("pricePikipiki").value=prices.pikipiki||"";$("priceBajaji").value=prices.bajaji||"";loadAdmin();}}}
+function closeAdmin(){$("adminBox").classList.add("hide");$("passengerBox").classList.remove("hide");window.scrollTo(0,0);}
+function togglePass(){const p=$("password");p.type=p.type==="password"?"text":"password";}
+function setLang(l){document.querySelectorAll("[data-sw]").forEach(e=>e.innerText=e.dataset[l]);}
+function setRoleTab(r){selectedRole=r;
+$("rolePassenger").classList.toggle("selected",r==="passenger");
+$("roleDriver").classList.toggle("selected",r==="driver");
+$("driverFields").classList.toggle("hide",!(isRegister&&r==="driver"));}
+function setRegVehicle(v){regVehicle=v;
+$("regPikipiki").classList.toggle("selected",v==="pikipiki");
+$("regBajaji").classList.toggle("selected",v==="bajaji");}
+function setMode(reg){isRegister=reg;
+$("modeLogin").classList.toggle("active",!reg);
+$("modeRegister").classList.toggle("active",reg);
+$("registerFields").classList.toggle("hide",!reg);
+$("driverFields").classList.toggle("hide",!(reg&&selectedRole==="driver"));
+$("authBtn").innerText=reg?"Jisajili":"Ingia";}
+function chooseVehicle(v){rideVehicle=v;tripKm=0;$("cardPikipiki").classList.toggle("selected",v==="pikipiki");
+$("cardBajaji").classList.toggle("selected",v==="bajaji");}
+function showPage(p,btn){["Home","Orders","Drivers","Help"].forEach(x=>$("page"+x).classList.toggle("hide",x!==p));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+window.scrollTo(0,0);
+try{if(p==="Orders")loadMyOrders();if(p==="Drivers")loadDrivers();if(p==="Help")loadMyHelp();}catch(e){}}
+function toFields(o){const f={};for(const k in o){const v=o[k];
+f[k]=typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):{stringValue:String(v??"")};}
+return{fields:f};}
+function fromDoc(d){if(!d||!d.fields)return null;const o={_id:d.name.split("/").pop()};
+for(const k in d.fields){const v=d.fields[k];
+o[k]=v.stringValue??(v.integerValue!==undefined?+v.integerValue:v.doubleValue??"");}return o;}
+async function fsFetch(path,method="GET",body=null){
+const r=await fetch(FS+"/"+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+body:body?JSON.stringify(body):null});
+if(r.status===404)return null;const j=await r.json();
+if(!r.ok)throw new Error(j.error?.message||"Firestore error");return j;}
+async function getDoc(p){return fromDoc(await fsFetch(p));}
+async function listDocs(c){const j=await fsFetch(c+"?pageSize=100");return (j?.documents||[]).map(fromDoc);}
+async function createDoc(c,o){return fsFetch(c,"POST",toFields(o));}
+async function patchDoc(p,o){const mask=Object.keys(o).map(k=>"updateMask.fieldPaths="+k).join("&");
+return fsFetch(p+"?"+mask,"PATCH",toFields(o));}
+async function setDoc(p,o){return fsFetch(p,"PATCH",toFields(o));}
+async function doAuth(){
+if(isRegister&&selectedRole==="driver"&&!$("agreeRules").checked)
+return alert("Kubali sheria za dereva kwanza");
+$("authBtn").innerText="Subiri...";$("msg").innerText="";
+try{const action=isRegister?"signUp":"signInWithPassword";
+const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${API_KEY}`,
+{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({email:$("email").value.trim(),password:$("password").value,returnSecureToken:true})});
+const j=await r.json();if(!r.ok)throw new Error(j.error.message);
+token=j.idToken;uid=j.localId;myEmail=j.email;
+localStorage.setItem("geiToken",token);localStorage.setItem("geiUid",uid);localStorage.setItem("geiEmail",myEmail);
+if(isRegister)await setDoc("users/"+uid,{name:$("name").value,phone:$("phone").value,email:myEmail,
+role:selectedRole,vehicle:regVehicle,plate:$("plate").value,station:$("station").value,
+lat:0,lng:0,status:selectedRole==="driver"?"pending":"active",paidUntil:0,createdAt:Date.now()});
+await showProfile();
+}catch(e){$("msg").innerText=e.message;$("authBtn").innerText=isRegister?"Jisajili":"Ingia";}}
+async function showProfile(){$("authBox").classList.add("hide");$("profileBox").classList.remove("hide");
+$("profileEmail").innerText=myEmail;$("profileName").innerText="Inaload...";loadImages();
+myData=await getDoc("users/"+uid);
+if(!myData){myData={name:myEmail===ADMIN?"Admin":"Mtumiaji",phone:"",email:myEmail,
+role:myEmail===ADMIN?"admin":"passenger",vehicle:"pikipiki",plate:"",station:"",lat:0,lng:0,
+status:"active",paidUntil:0,createdAt:Date.now()};await setDoc("users/"+uid,myData);}
+$("profileName").innerText=myData.name;
+$("profileRole").innerHTML=(myData.role==="driver"?"Dereva":"Abiria")+" | "+myData.status+
+(myData.plate?"<br>Plate No. "+myData.plate:"");
+const ann=await getDoc("settings/announcement");
+if(ann&&ann.text){$("announcement").innerText=(ann.type==="emergency"?"DHARURA: ":"")+ann.text;
+$("announcement").classList.toggle("emergency",ann.type==="emergency");
+$("announcement").classList.remove("hide");}}
+function logout(){const imgs=localStorage.getItem("geiImages");localStorage.clear();
+if(imgs)localStorage.setItem("geiImages",imgs);location.reload();}
+async function enterApp(){$("profileBox").classList.add("hide");$("appBox").classList.remove("hide");
+$("bottomNav").classList.remove("hide");
+const p=await getDoc("settings/prices");if(p)prices=p;
+if(myData.role==="driver"&&myEmail!==ADMIN)showDriver();
+else $("passengerBox").classList.remove("hide");}
+async function geocode(q){const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tz&q="+encodeURIComponent(q));
+const j=await r.json();if(!j.length)throw new Error("Sikupata: "+q);return{lat:+j[0].lat,lng:+j[0].lon};}
+async function calcDistance(){try{$("distanceText").innerText="Nakokotoa...";
+const a=await geocode($("fromPlace").value),b=await geocode($("toPlace").value);
+const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;
+const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+tripKm=Math.max(1,R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)));
+tripPrice=Math.round(tripKm*(prices[rideVehicle]||1000)/100)*100;
+$("distanceText").innerHTML=`Umbali: <b>${tripKm.toFixed(1)} km</b><br>Bei: <b>TZS ${tripPrice.toLocaleString()}</b>`;
+}catch(e){$("distanceText").innerText=e.message;}}
+async function requestRide(){if(!$("fromPlace").value||!$("toPlace").value)return alert("Jaza anapotoka na anapoenda");
+if(!tripKm)await calcDistance();if(!tripKm)return;
+await createDoc("rides",{passengerId:uid,passengerName:myData.name,passengerPhone:myData.phone,
+vehicle:rideVehicle,fromPlace:$("fromPlace").value,toPlace:$("toPlace").value,
+distanceKm:+tripKm.toFixed(1),price:tripPrice,status:"pending",driverId:"",createdAt:Date.now()});
+alert("Order imetumwa");}
+function rideCard(r){return `<div class="card"><b>${r.fromPlace} → ${r.toPlace}</b><br>
+${r.vehicle} | ${r.distanceKm||"-"} km | TZS ${Number(r.price||0).toLocaleString()}<br>Hali: <b>${r.status}</b>
+${r.driverName?`<br>Dereva: ${r.driverName}<br>Plate No. ${r.plate}<br>Kituo: ${r.station||"-"}<br>Simu: ${r.driverPhone}`:""}
+<br>Abiria: ${r.passengerName} ${r.passengerPhone||""}</div>`;}
+async function loadMyOrders(){const all=await listDocs("rides");
+const mine=all.filter(r=>myData.role==="driver"?r.driverId===uid:r.passengerId===uid);
+$("myOrders").innerHTML=mine.length?mine.map(rideCard).join(""):"<p class='small'>Hakuna order bado</p>";}
+async function loadDrivers(){const all=await listDocs("users");
+$("driversList").innerHTML=all.filter(u=>u.role==="driver").map(u=>
+`<div class="card"><b>${u.name}</b> (${u.vehicle})<br>Plate No. ${u.plate||"-"}<br>
+Kituo: <b>${u.station||"-"}</b><br>Simu: ${u.phone||"-"}<br>Hali: ${u.status}
+${u.lat?`<br><a href="https://maps.google.com/?q=${u.lat},${u.lng}" target="_blank">Ona alipo kwenye ramani</a>`:""}</div>`).join("")
+||"<p class='small'>Hakuna dereva bado</p>";}
+async function showDriver(){$("driverBox").classList.remove("hide");$("myStation").value=myData.station||"";
+const p=await getDoc("settings/payment")||{};
+$("payInfo").innerHTML=`Lipa <b>TZS 15,000 / mwezi</b><br>Namba: <b>${p.number||"Bado haijawekwa"}</b><br>Jina: ${p.name||"-"}`;
+const active=myData.status==="active"&&Number(myData.paidUntil)>Date.now();
+$("payStatus").innerText=active?"Account yako iko active":"Bado huja-active, lipa kisha tuma code";
+if(active)loadPending();}
+async function loadPending(){const all=await listDocs("rides");
+const list=all.filter(r=>r.status==="pending"&&r.vehicle===myData.vehicle);
+$("pendingRides").innerHTML=list.length?list.map(r=>rideCard(r)+
+`<button onclick="acceptRide('${r._id}')">Kubali Order</button>`).join(""):"<p class='small'>Hakuna order mpya</p>";}
+async function submitPayment(){if(!$("payCode").value)return alert("Weka code ya muamala");
+await createDoc("payments",{driverId:uid,name:myData.name,phone:myData.phone,plate:myData.plate,
+amount:15000,code:$("payCode").value,status:"pending",createdAt:Date.now()});
+alert("Code imetumwa");}
+async function saveStation(){await patchDoc("users/"+uid,{station:$("myStation").value});
+myData.station=$("myStation").value;alert("Kituo kimehifadhiwa");}
+function shareLocation(){navigator.geolocation.getCurrentPosition(async p=>{
+await patchDoc("users/"+uid,{lat:p.coords.latitude,lng:p.coords.longitude});
+alert("Mahali ulipo pametumwa");},()=>alert("Ruhusu GPS kwanza"));}
+async function acceptRide(id){await patchDoc("rides/"+id,{status:"accepted",driverId:uid,
+driverName:myData.name,driverPhone:myData.phone,plate:myData.plate,station:myData.station||""});
+alert("Umepokea order");loadPending();}
+async function sendHelp(){if(!$("helpText").value)return;
+await createDoc("support",{userId:uid,name:myData.name,phone:myData.phone,
+message:$("helpText").value,reply:"",createdAt:Date.now()});
+$("helpText").value="";alert("Ujumbe umetumwa");loadMyHelp();}
+async function loadMyHelp(){const all=await listDocs("support");
+$("myHelp").innerHTML=all.filter(h=>h.userId===uid).map(h=>
+`<div class="card">Wewe: ${h.message}<br><b>Jibu: ${h.reply||"Bado"}</b></div>`).join("")
+||"<p class='small'>Hakuna ujumbe bado</p>";}
+function renderUsers(){const q=($("searchUser").value||"").toLowerCase();
+const list=usersCache.filter(u=>JSON.stringify(u).toLowerCase().includes(q));
+$("allUsers").innerHTML=list.map(u=>`<div class="card"><b>${u.name}</b> (${u.role})<br>${u.email}<br>
+Simu: ${u.phone||"-"}<br>Plate No. ${u.plate||"-"}<br>${u.vehicle||"-"}<br>Kituo: ${u.station||"-"}<br>
+Hali: <b>${u.status}</b>${u.paidUntil?`<br>Amelipa hadi: ${new Date(Number(u.paidUntil)).toLocaleDateString()}`:""}
+${u.role==="driver"?`<button class="orange" onclick="activateDriver('${u._id}')">Activate Siku 30</button>
+<button class="red" onclick="blockUser('${u._id}')">Zuia</button>`:""}</div>`).join("");}
+async function loadAdmin(){
+const pay=await getDoc("settings/payment");if(pay){$("payNumber").value=pay.number||"";$("payName").value=pay.name||"";}
+const payments=await listDocs("payments"),users=await listDocs("users"),
+rides=await listDocs("rides"),support=await listDocs("support");
+usersCache=users;
+const income=payments.filter(p=>p.status==="approved").reduce((s,p)=>s+Number(p.amount||0),0);
+const rideMoney=rides.reduce((s,r)=>s+Number(r.price||0),0);
+const totalKm=rides.reduce((s,r)=>s+Number(r.distanceKm||0),0);
+$("stats").innerHTML=
+`<div class="stat"><b>${users.length}</b>Watumiaji</div>
+<div class="stat"><b>${users.filter(u=>u.role==="driver").length}</b>Madereva</div>
+<div class="stat"><b>${users.filter(u=>u.role==="driver"&&u.status==="active").length}</b>Madereva Active</div>
+<div class="stat"><b>${users.filter(u=>u.role==="passenger").length}</b>Abiria</div>
+<div class="stat"><b>${rides.length}</b>Order Zote</div>
+<div class="stat"><b>${rides.filter(r=>r.status==="pending").length}</b>Zinasubiri</div>
+<div class="stat"><b>${rides.filter(r=>r.status==="completed").length}</b>Zimekamilika</div>
+<div class="stat"><b>${rides.filter(r=>r.status==="cancelled").length}</b>Zimeghairiwa</div>
+<div class="stat"><b>${totalKm.toFixed(1)} km</b>Umbali Wote</div>
+<div class="stat"><b>TZS ${rideMoney.toLocaleString()}</b>Thamani ya Safari</div>
+<div class="stat"><b>${payments.filter(p=>p.status==="pending").length}</b>Malipo Yanasubiri</div>
+<div class="stat"><b>TZS ${income.toLocaleString()}</b>Mapato Yako</div>
+<div class="stat"><b>${support.length}</b>Msaada</div>
+<div class="stat"><b>${support.filter(h=>!h.reply).length}</b>Haujajibiwa</div>`;
+$("allPayments").innerHTML=payments.length?payments.map(p=>
+`<div class="card"><b>${p.name}</b> ${p.phone}<br>Plate No. ${p.plate}<br>
+TZS ${Number(p.amount).toLocaleString()} | Code: <b>${p.code}</b><br>Hali: ${p.status}
+${p.status==="pending"?`<button class="orange" onclick="approvePayment('${p._id}','${p.driverId}')">Approve Siku 30</button>`:""}</div>`).join(""):"<p class='small'>Hakuna malipo bado</p>";
+renderUsers();
+$("allRides").innerHTML=rides.length?rides.map(r=>rideCard(r)+
+(r.status!=="completed"&&r.status!=="cancelled"?
+`<button onclick="setRideStatus('${r._id}','completed')">Kamilisha</button>
+<button class="red" onclick="setRideStatus('${r._id}','cancelled')">Ghairi</button>`:"")).join("")
+:"<p class='small'>Hakuna order</p>";
+$("allSupport").innerHTML=support.map(h=>`<div class="card"><b>${h.name}</b> ${h.phone||""}<br>${h.message}
+<input id="reply-${h._id}" placeholder="Jibu..." value="${h.reply||""}">
+<button onclick="replyHelp('${h._id}')">Tuma Jibu</button></div>`).join("")
+||"<p class='small'>Hakuna msaada bado</p>";}
+async function setRideStatus(id,s){await patchDoc("rides/"+id,{status:s});loadAdmin();}
+async function activateDriver(id){await patchDoc("users/"+id,{status:"active",paidUntil:Date.now()+30*24*60*60*1000});
+alert("Dereva ame-active siku 30");loadAdmin();}
+async function approvePayment(pid,driverId){
+await patchDoc("users/"+driverId,{status:"active",paidUntil:Date.now()+30*24*60*60*1000});
+await patchDoc("payments/"+pid,{status:"approved"});alert("Dereva ame-active siku 30");loadAdmin();}
+async function replyHelp(id){await patchDoc("support/"+id,{reply:$("reply-"+id).value});alert("Jibu limetumwa");}
+async function blockUser(id){await patchDoc("users/"+id,{status:"blocked",paidUntil:0});loadAdmin();}
+async function saveAnnouncement(){await setDoc("settings/announcement",
+{text:$("annText").value,type:$("annType").value});alert("Tangazo limetumwa kwa wote");}
+async function clearAnnouncement(){await setDoc("settings/announcement",{text:"",type:"normal"});
+$("announcement").classList.add("hide");alert("Tangazo limeondolewa");}
+async function savePrices(){await setDoc("settings/prices",
+{pikipiki:Number($("pricePikipiki").value||0),bajaji:Number($("priceBajaji").value||0)});alert("Bei zimehifadhiwa");}
+async function savePayNumber(){await setDoc("settings/payment",
+{number:$("payNumber").value,name:$("payName").value});alert("Namba imehifadhiwa");}
+if(token&&uid)showProfile().catch(()=>{localStorage.clear();});
+</script></body></html>
