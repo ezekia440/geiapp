@@ -1,0 +1,606 @@
+}<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEI</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{margin:0;padding-bottom:82px;background:#eef2f7;color:#102a43}
+.hero{height:170px;background:#073b7a url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=1200&auto=format&fit=crop') center/cover;position:relative}
+.hero:after{content:"Safe ride, low price";position:absolute;left:16px;bottom:14px;background:#ffc400;padding:8px 14px;border-radius:24px;font-weight:800}
+header{background:linear-gradient(135deg,#052c5c,#073b7a);color:#fff;text-align:center;padding:16px 12px;box-shadow:0 4px 14px #0003}
+header h1{margin:0;font-size:44px;letter-spacing:10px;cursor:pointer}
+.lang{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.lang button{width:auto;padding:8px 22px;border-radius:24px;margin:0}
+.lang .on{background:#ffc400;color:#111}.lang .off{background:#ffffff22;color:#fff}
+.box{background:#fff;margin:14px;padding:18px;border-radius:22px;box-shadow:0 6px 20px #073b7a14}
+input,select,button,textarea{width:100%;padding:14px;margin:7px 0;border:1px solid #cfd8e3;border-radius:16px;font-size:16px;background:#f7f9fc}
+button{background:#ffc400;color:#111;border:0;font-weight:800;box-shadow:0 4px 10px #ffc40055}
+.green{background:#159947;color:#fff}.blue{background:#073b7a;color:#fff}
+.red{background:#d62828;color:#fff}.gray{background:#7a8a9a;color:#fff}
+a.btn{display:block;text-align:center;text-decoration:none;padding:14px;margin:7px 0;border-radius:16px;font-weight:800;color:#fff;background:#073b7a}
+a.call{background:#ffc400;color:#111}
+.tabs,.roles,.vehicles{display:flex;gap:10px}
+.tabs button{background:#e6edf5;box-shadow:none}.tabs button.active{background:#073b7a;color:#fff}
+.role,.vehicle{flex:1;border:3px solid #e6edf5;border-radius:18px;text-align:center;padding:12px;background:#f7f9fc;cursor:pointer;font-weight:800;color:#073b7a}
+.icon{font-size:52px}.role.selected,.vehicle.selected{border-color:#ffc400;background:#fff6d6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service{border-radius:18px;overflow:hidden;cursor:pointer;background:#eaf1f9;box-shadow:0 6px 16px #0002}
+.service img{width:100%;height:110px;object-fit:cover;display:block;background:#073b7a}
+.service div{padding:11px;text-align:center;font-weight:800;color:#073b7a}
+.service.yellow div{background:#ffc400;color:#111}
+.card{border:1px solid #e6edf5;border-radius:16px;padding:14px;margin:10px 0;background:#f7f9fc}
+.step{background:#073b7a;color:#fff;border-radius:16px;padding:13px;margin:16px 0 8px;font-weight:800}
+.paybox{background:linear-gradient(135deg,#fff8d6,#eaf3ff);border:2px solid #ffc400;border-radius:20px;padding:16px;text-align:center}
+.paybox .amount{font-size:32px;font-weight:900;color:#073b7a}
+.payrow{background:#fff;border-radius:16px;padding:12px;margin:10px 0;text-align:left}
+.payrow b{font-size:24px;letter-spacing:1px;color:#073b7a}
+.payrow button{margin:8px 0 0;padding:10px}
+.num{display:inline-block;background:#073b7a;color:#fff;width:28px;height:28px;line-height:28px;border-radius:50%;text-align:center;margin-right:8px}
+#payCode{font-size:20px;text-align:center;letter-spacing:2px;border:2px solid #ffc400;background:#fffdf0}
+.rules{background:#fff8e1;border:1px solid #ffc400;border-radius:16px;padding:12px}
+.rules label{display:flex;gap:10px;font-weight:700}.rules input{width:auto}
+.price{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
+.offer{background:#ffc400;border-radius:16px;padding:16px;font-weight:800}
+.small{color:#627d98}.hide{display:none!important}
+#announcement{background:#fff3cd;margin:12px;padding:12px;border-radius:14px;font-weight:700}
+#announcement.emergency{background:#c62828;color:#fff;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#eaf1f9;border-radius:16px;padding:14px;text-align:center;color:#073b7a}
+.stat b{font-size:23px;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -4px 18px #0002;z-index:99}
+nav button{flex:1;background:#fff;color:#627d98;border-radius:0;margin:0;padding:11px 2px;font-size:13px;box-shadow:none}
+nav button.active{color:#073b7a;border-top:4px solid #ffc400}
+label{font-weight:700;color:#073b7a;font-size:14px}
+.contactImg{width:100%;height:220px;object-fit:cover;border-radius:18px;background:#ffc400}
+</style></head><body>
+
+<div class="hero"></div>
+<header><h1 onclick="secretTap()">GEI</h1>
+<div class="lang"><button class="on" id="langSw" onclick="setLang('sw')">Kiswahili</button>
+<button class="off" id="langEn" onclick="setLang('en')">English</button></div></header>
+<div id="announcement" class="hide"></div>
+
+<div id="authBox" class="box">
+<div class="tabs">
+<button id="modeLogin" onclick="setMode(false)">Ingia</button>
+<button id="modeRegister" class="active" onclick="setMode(true)">Jisajili</button></div>
+<h3 style="text-align:center;color:#073b7a">Wewe ni nani?</h3>
+<div class="roles">
+<div class="role" id="rolePassenger" onclick="setRole('passenger')">
+<div class="icon">🧍</div>Abiria</div>
+<div class="role selected" id="roleDriver" onclick="setRole('driver')">
+<div class="icon">🏍️</div>Dereva</div></div>
+<div id="regFields">
+<div class="step" id="regTitle">Usajili wa Dereva: jaza taarifa zako</div>
+<label>Jina kamili</label><input id="name">
+<label>Namba ya simu</label><input id="phone" type="tel">
+<div id="driverFields">
+<div class="vehicles">
+<div class="vehicle selected" id="regP" onclick="setRegVehicle('pikipiki')">
+<div class="icon">🏍️</div>Pikipiki</div>
+<div class="vehicle" id="regB" onclick="setRegVehicle('bajaji')">
+<div class="icon">🛺</div>Bajaji</div></div>
+<label>Mkoa</label>
+<select id="region"><option>Arusha</option><option>Dar es Salaam</option>
+<option>Mwanza</option><option>Dodoma</option><option>Mbeya</option>
+<option>Morogoro</option><option>Tanga</option><option>Kilimanjaro</option>
+<option>Manyara</option><option>Singida</option><option>Tabora</option>
+<option>Shinyanga</option><option>Kagera</option><option>Geita</option>
+<option>Kigoma</option><option>Katavi</option><option>Rukwa</option>
+<option>Iringa</option><option>Njombe</option><option>Ruvuma</option>
+<option>Lindi</option><option>Mtwara</option><option>Pwani</option>
+<option>Simiyu</option><option>Mara</option><option>Songwe</option>
+<option>Zanzibar</option></select>
+<label>Eneo la kazi / Kituo</label><input id="station" placeholder="Mfano: Clocktower">
+<label>Plate No.</label><input id="plate">
+<label>Aina ya pikipiki/bajaji</label><input id="motoType" placeholder="Mfano: Boxer">
+<label>Rangi</label><input id="colour" placeholder="Mfano: Nyeusi">
+<label>Namba ya leseni</label><input id="license">
+<label>Uzoefu (miaka)</label><input id="experience" type="number">
+<div class="paybox"><div class="amount">TSh 15,000</div>
+Kwa siku 30. Baada ya kujisajili, lipa hapa:<br>
+<div class="payrow">Namba ya simu<br><b>0637294016</b></div>
+<div class="payrow">Account<br><b>42750005000</b></div>
+Kisha weka code ya muamala kwenye Akaunti yako.</div>
+<div class="rules"><b>Sheria za Dereva wa GEI</b>
+<ul><li>Taarifa ziwe za kweli</li><li>Lipa TSh 15,000 kwa siku 30</li>
+<li>Vaa helmet wewe na abiria</li><li>Usitoze zaidi ya bei ya app</li>
+<li>Ukivunja sheria admin anaweza kukufungia</li></ul>
+<label><input type="checkbox" id="agree"> Nakubali sheria zote</label></div>
+</div></div>
+<label>Email</label><input id="email" type="email">
+<label>Password</label><input id="password" type="password">
+<button id="authBtn" onclick="doAuth()">Jisajili kama Dereva</button>
+<p id="msg" class="small"></p></div>
+
+<div id="appBox" class="hide">
+<section id="pageHome">
+<div class="box" style="background:linear-gradient(135deg,#052c5c,#073b7a);color:#fff">
+<b id="welcome" style="color:#ffc400;font-size:20px"></b><br>
+<span id="statusText" style="white-space:pre-line"></span>
+<button id="adminBtn" class="hide" onclick="openAdmin()">👑 Fungua Admin</button>
+<button id="payBtn" class="green hide" onclick="goPay()">💳 Lipa / Weka Code ya Malipo</button>
+</div>
+<div class="box"><h3>Choose a service / Chagua huduma</h3>
+<div class="grid">
+<div class="service" onclick="chooseService('Ride')">
+<img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&auto=format&fit=crop"><div>Ride</div></div>
+<div class="service" onclick="chooseService('Order')">
+<img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=600&auto=format&fit=crop"><div>Order</div></div>
+<div class="service" onclick="chooseService('Long trip')">
+<img src="https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=600&auto=format&fit=crop"><div>Long trip</div></div>
+<div class="service yellow" onclick="goPage('Account')">
+<img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&auto=format&fit=crop"><div>Account</div></div>
+<div class="service" onclick="goPage('Drivers')">
+<img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=600&auto=format&fit=crop"><div>Drivers</div></div>
+<div class="service yellow" onclick="goPage('Contact')">
+<img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=600&auto=format&fit=crop"><div>Contact</div></div>
+</div></div>
+<div class="box" id="rideBox">
+<h3 id="serviceTitle">Ride</h3>
+<div class="vehicles">
+<div class="vehicle selected" id="cardP" onclick="chooseVehicle('pikipiki')">
+<div class="icon">🏍️</div>Pikipiki</div>
+<div class="vehicle" id="cardB" onclick="chooseVehicle('bajaji')">
+<div class="icon">🛺</div>Bajaji</div></div>
+<input id="fromPlace" placeholder="Anapotoka">
+<input id="toPlace" placeholder="Anapoenda">
+<p id="priceText" class="small"></p>
+<button class="green" onclick="requestRide()">Omba Dereva</button></div>
+<div class="box hide" id="pricesBox"><h3>Customer prices / Bei za abiria</h3>
+<div id="pricesList"></div></div>
+<div class="box">
+<div class="offer">GEI Offer<br><span class="small">First ride, low price.</span></div>
+<p><b>Working hours</b><br>Monday - Saturday</p>
+<p class="small" style="text-align:center">GEI<br>Safe ride, low price<br>Admin: 0637294016</p></div>
+</section>
+
+<section id="pageAccount" class="hide">
+<div class="box"><h3 id="accountTitle">Akaunti Yangu</h3>
+<label>Jina kamili</label><input id="dName">
+<label>Namba ya simu</label><input id="dPhone" type="tel">
+<div id="driverAccountFields">
+<label>Mkoa</label><input id="dRegion">
+<label>Eneo la kazi / Kituo</label><input id="dStation">
+<label>Plate No.</label><input id="dPlate">
+<label>Aina ya pikipiki/bajaji</label><input id="dMotoType">
+<label>Rangi</label><input id="dColour">
+<label>Namba ya leseni</label><input id="dLicense">
+<label>Uzoefu (miaka)</label><input id="dExperience" type="number">
+<select id="dVehicle"><option value="pikipiki">🏍️ Pikipiki</option>
+<option value="bajaji">🛺 Bajaji</option></select></div>
+<button onclick="saveMyInfo()">Save details / Hifadhi</button>
+
+<div id="driverPay">
+<div class="step">💳 Malipo ya Dereva</div>
+<div class="paybox">
+<p><span class="num">1</span><b>Lipa hapa</b></p>
+<div class="amount">TSh 15,000</div>
+Kwa siku 30
+<div class="payrow">📱 Namba ya simu<br><b id="showPayNumber">0637294016</b>
+<button class="blue" onclick="copyText($('showPayNumber').innerText)">Copy Namba</button></div>
+<div class="payrow">🏦 Account<br><b id="showPayAccount">42750005000</b>
+<button class="blue" onclick="copyText($('showPayAccount').innerText)">Copy Account</button></div>
+<p id="payInfo" class="small"></p>
+</div>
+<p id="driverStatus"></p>
+<p><span class="num">2</span><b>Chagua ulipolipa</b></p>
+<select id="payMethod"><option>M-Pesa</option><option>Tigo Pesa</option>
+<option>Airtel Money</option><option>HaloPesa</option><option>Bank Account</option></select>
+<input id="paidPhone" type="tel" placeholder="Namba uliyolipia">
+<p><span class="num">3</span><b>Weka code uliyopata kwenye SMS</b></p>
+<input id="payCode" placeholder="WEKA CODE HAPA">
+<button class="green" onclick="submitPayment()">✅ Submit Code kwa Admin</button>
+<button class="blue" onclick="shareLocation()">📍 Tuma Mahali Nilipo (GPS)</button>
+</div>
+<button class="red" onclick="logout()">Toka</button></div>
+
+<div id="adminBox" class="box hide">
+<h3>👑 Control ya Admin</h3>
+<button class="gray" onclick="$('adminBox').classList.add('hide')">Funga</button>
+<button class="blue" onclick="loadAdmin()">Refresh Taarifa Zote</button>
+<div class="stats" id="stats"></div>
+<div class="step">💰 Account ya Admin ya Kupokea Malipo</div>
+<div class="paybox">Dereva analipa <b>TSh 15,000 / siku 30</b>
+<div class="payrow">Simu<br><b id="adminPayNumberShow">0637294016</b></div>
+<div class="payrow">Account<br><b id="adminPayAccountShow">42750005000</b></div></div>
+<input id="payNumber" value="0637294016" placeholder="Namba ya kupokea">
+<input id="payAccount" value="42750005000" placeholder="Account ya kupokea">
+<input id="payName" placeholder="Jina la mpokeaji">
+<button onclick="savePayNumber()">Hifadhi Account ya Malipo</button>
+<div class="step">Bei za Abiria: weka mwenyewe</div>
+<label>Short ride (TSh)</label><input id="priceShort" type="number" placeholder="Weka bei">
+<label>Order (TSh)</label><input id="priceOrder" type="number" placeholder="Weka bei">
+<label>Long trip</label><input id="priceLong" placeholder="Mfano: Negotiable">
+<button onclick="savePrices()">Hifadhi Bei</button>
+<div class="step">➕ Ongeza Mtu</div>
+<input id="newName" placeholder="Jina kamili">
+<input id="newPhone" type="tel" placeholder="Simu">
+<input id="newEmail" type="email" placeholder="Email">
+<select id="newRole"><option value="driver">Dereva</option>
+<option value="passenger">Abiria</option></select>
+<select id="newVehicle"><option value="pikipiki">🏍️ Pikipiki</option>
+<option value="bajaji">🛺 Bajaji</option></select>
+<input id="newRegion" placeholder="Mkoa">
+<input id="newStation" placeholder="Kituo">
+<input id="newPlate" placeholder="Plate">
+<input id="newMotoType" placeholder="Aina, mfano Boxer">
+<input id="newColour" placeholder="Rangi">
+<input id="newLicense" placeholder="Leseni">
+<input id="newExperience" type="number" placeholder="Uzoefu miaka">
+<button class="blue" onclick="adminAddUser()">Ongeza Mtu</button>
+<div class="step">Tangazo / Dharura</div>
+<select id="annType"><option value="normal">Tangazo</option>
+<option value="emergency">DHARURA</option></select>
+<input id="annText" placeholder="Andika tangazo...">
+<button class="red" onclick="saveAnnouncement()">Tuma kwa Wote</button>
+<button class="gray" onclick="clearAnnouncement()">Ondoa Tangazo</button>
+<h4>Malipo Yote</h4><div id="allPayments"></div>
+<h4>Watu Wote: fungia, fungulia, futa</h4><div id="allUsers"></div>
+<h4>Order Zote</h4><div id="allRides"></div>
+<h4>Msaada Wote</h4><div id="allSupport"></div>
+</div>
+</section>
+
+<section id="pageOrders" class="hide"><div class="box"><h3>Oda</h3>
+<button class="blue" onclick="loadOrders()">Refresh</button>
+<div id="ordersList"></div></div></section>
+<section id="pageDrivers" class="hide"><div class="box"><h3>Madereva</h3>
+<button class="blue" onclick="loadDrivers()">Refresh</button>
+<div id="driversList"></div></div></section>
+<section id="pageContact" class="hide"><div class="box">
+<img class="contactImg" src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=900&auto=format&fit=crop">
+<h3>Contact / Mawasiliano</h3>
+<p><b>GEI</b><br>Admin: 0637294016</p>
+<a class="btn call" href="tel:0637294016">Call / Mpigie</a>
+<a class="btn" style="background:#159947" href="sms:0637294016">Send SMS</a>
+<p><b>Working hours</b><br>Monday - Saturday</p>
+<h3>Msaada</h3>
+<textarea id="helpText" placeholder="Andika ujumbe wako..."></textarea>
+<button class="green" onclick="sendHelp()">Tuma</button>
+<button class="blue" onclick="loadMyHelp()">Refresh Majibu</button>
+<div id="myHelp"></div></div></section>
+</div>
+
+<nav id="bottomNav" class="hide">
+<button class="active" data-page="Home" onclick="showPage('Home',this)">🏠<br>Home</button>
+<button data-page="Account" onclick="showPage('Account',this)">👤<br>Akaunti</button>
+<button data-page="Orders" onclick="showPage('Orders',this)">📦<br>Oda</button>
+<button data-page="Drivers" onclick="showPage('Drivers',this)">🏍️<br>Madereva</button>
+<button data-page="Contact" onclick="showPage('Contact',this)">📞<br>Mawasiliano</button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+apiKey:"AIzaSyD0RnJ4vUVt9l_9Ifc02Ghmq4NLwSm91y0",
+authDomain:"gei-3d920.firebaseapp.com",projectId:"gei-3d920",
+storageBucket:"gei-3d920.firebasestorage.app",
+messagingSenderId:"178530907585",
+appId:"1:178530907585:web:31794b64deb8047423ab40"});
+const auth=firebase.auth(),db=firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+const ADMIN="ezekiasecretcoder@gmail.com";
+let isRegister=true,role="driver",regVehicle="pikipiki",
+rideVehicle="pikipiki",service="Ride",me=null,myData=null,
+prices={},taps=0,tapTimer=null;
+const $=id=>document.getElementById(id);
+function isAdmin(){return me&&(((me.email||"").toLowerCase().trim()===ADMIN)||
+(myData&&myData.role==="admin"));}
+function openAdmin(){
+if(!isAdmin())return alert("Ume-login kwa: "+(me?me.email:"huja-login"));
+goPage("Account");$("adminBox").classList.remove("hide");loadAdmin();}
+function goPay(){goPage("Account");
+setTimeout(()=>$("driverPay").scrollIntoView({behavior:"smooth"}),100);}
+function copyText(t){
+if(navigator.clipboard)navigator.clipboard.writeText(t);
+alert("Ime-copy: "+t);}
+function setLang(l){
+$("langSw").className=l=="sw"?"on":"off";
+$("langEn").className=l=="en"?"on":"off";}
+function setRole(r){role=r;
+$("rolePassenger").classList.toggle("selected",r=="passenger");
+$("roleDriver").classList.toggle("selected",r=="driver");
+$("driverFields").classList.toggle("hide",r!="driver");
+$("regTitle").innerText=r=="driver"?
+"Usajili wa Dereva: jaza taarifa zako":"Usajili wa Abiria: jaza taarifa zako";
+$("authBtn").innerText=isRegister?
+(r=="driver"?"Jisajili kama Dereva":"Jisajili kama Abiria"):"Ingia";}
+function setMode(r){isRegister=r;
+$("modeLogin").classList.toggle("active",!r);
+$("modeRegister").classList.toggle("active",r);
+$("regFields").classList.toggle("hide",!r);setRole(role);}
+function setRegVehicle(v){regVehicle=v;
+$("regP").classList.toggle("selected",v=="pikipiki");
+$("regB").classList.toggle("selected",v=="bajaji");}
+function chooseVehicle(v){rideVehicle=v;
+$("cardP").classList.toggle("selected",v=="pikipiki");
+$("cardB").classList.toggle("selected",v=="bajaji");}
+function servicePrice(){
+if(service=="Ride")return Number(prices.short||0);
+if(service=="Order")return Number(prices.order||0);
+return 0;}
+function chooseService(s){service=s;$("serviceTitle").innerText=s;
+let p=servicePrice();
+$("priceText").innerText=p?"Bei: TSh "+p.toLocaleString():
+(s=="Long trip"&&prices.long?"Bei: "+prices.long:"");
+$("rideBox").scrollIntoView({behavior:"smooth"});}
+function secretTap(){taps++;clearTimeout(tapTimer);
+tapTimer=setTimeout(()=>taps=0,2500);
+if(taps>=5){taps=0;openAdmin();}}
+function goPage(p){
+let btn=document.querySelector(`nav button[data-page="${p}"]`);
+showPage(p,btn);}
+function showPage(p,btn){
+["Home","Account","Orders","Drivers","Contact"].forEach(x=>
+$("page"+x).classList.toggle("hide",x!=p));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+if(p=="Orders")loadOrders();
+if(p=="Drivers")loadDrivers();
+if(p=="Contact")loadMyHelp();}
+async function doAuth(){
+$("authBtn").disabled=true;
+try{$("msg").innerText="Subiri...";
+if(isRegister){
+if(role=="driver"&&!$("agree").checked){
+$("msg").innerText="Kubali sheria za dereva kwanza";
+$("authBtn").disabled=false;return;}
+let c=await auth.createUserWithEmailAndPassword(
+$("email").value.trim(),$("password").value);
+myData={name:$("name").value,phone:$("phone").value,
+email:$("email").value.trim().toLowerCase(),role:role,
+vehicle:regVehicle,region:$("region").value,
+station:$("station").value,plate:$("plate").value,
+motoType:$("motoType").value,colour:$("colour").value,
+license:$("license").value,experience:$("experience").value,
+status:role=="driver"?"pending":"active",paidUntil:0};
+await db.collection("users").doc(c.user.uid).set(
+{...myData,createdAt:Date.now()});
+}else await auth.signInWithEmailAndPassword(
+$("email").value.trim(),$("password").value);
+}catch(e){$("msg").innerText=e.message;$("authBtn").disabled=false;}}
+function logout(){auth.signOut();location.reload();}
+function daysLeft(){
+if(!myData.paidUntil)return 0;
+return Math.max(0,Math.ceil((Number(myData.paidUntil)-Date.now())/86400000));}
+function showApp(){
+$("authBox").classList.add("hide");
+$("appBox").classList.remove("hide");
+$("bottomNav").classList.remove("hide");
+let driverView=myData.role=="driver"||isAdmin();
+$("welcome").innerText=myData.name||"Mtumiaji";
+$("statusText").innerText=myData.role=="driver"?
+`${myData.plate||""} - ${myData.station||""}\nAccount is ${myData.status}, ${daysLeft()} days left`:
+myData.role+" | "+myData.status+" | "+me.email;
+$("adminBtn").classList.toggle("hide",!isAdmin());
+$("payBtn").classList.toggle("hide",!driverView);
+$("accountTitle").innerText=driverView?"Driver account":"Akaunti Yangu";
+$("driverAccountFields").classList.toggle("hide",!driverView);
+$("driverPay").classList.toggle("hide",!driverView);
+$("dName").value=myData.name||"";$("dPhone").value=myData.phone||"";
+$("dRegion").value=myData.region||"";
+$("dStation").value=myData.station||"";
+$("dPlate").value=myData.plate||"";
+$("dMotoType").value=myData.motoType||"";
+$("dColour").value=myData.colour||"";
+$("dLicense").value=myData.license||"";
+$("dExperience").value=myData.experience||"";
+$("dVehicle").value=myData.vehicle||"pikipiki";
+let active=myData.status=="active"&&Number(myData.paidUntil)>Date.now();
+$("driverStatus").innerText=myData.status=="blocked"?
+"🚫 Umefungiwa na admin":active?
+`✅ Your account is active, ${daysLeft()} days left, expires ${new Date(Number(myData.paidUntil)).toLocaleDateString()}.`:
+"⏳ Account haija-active. Lipa hapo juu, weka code, admin athibitishe.";}
+auth.onAuthStateChanged(async user=>{
+if(!user||me)return;me=user;
+myData=myData||{name:isAdmin()?"Admin":"Mtumiaji",phone:"",
+role:isAdmin()?"admin":role,status:"active",paidUntil:0};
+showApp();loadSettings();
+try{
+let doc=await db.collection("users").doc(user.uid).get();
+if(doc.exists){myData=doc.data();
+if(isAdmin())myData.role="admin";showApp();
+if(myData.status=="blocked")alert("Account yako imefungiwa na admin");}
+else await db.collection("users").doc(user.uid).set(
+{...myData,email:user.email,createdAt:Date.now()});
+}catch(e){console.log(e);}});
+async function loadSettings(){
+try{
+let [p,a,pay]=await Promise.all([
+db.collection("settings").doc("prices").get(),
+db.collection("settings").doc("announcement").get(),
+db.collection("settings").doc("payment").get()]);
+prices=p.exists?p.data():{};
+$("priceShort").value=prices.short||"";
+$("priceOrder").value=prices.order||"";
+$("priceLong").value=prices.long||"";
+let rows="";
+if(prices.short)rows+=`<div class="price"><span>Short ride</span><b>TSh ${Number(prices.short).toLocaleString()}</b></div>`;
+if(prices.order)rows+=`<div class="price"><span>Order</span><b>TSh ${Number(prices.order).toLocaleString()}</b></div>`;
+if(prices.long)rows+=`<div class="price"><span>Long trip</span><b>${prices.long}</b></div>`;
+$("pricesList").innerHTML=rows;
+$("pricesBox").classList.toggle("hide",!rows);
+if(a.exists&&a.data().text){
+$("announcement").className=a.data().type=="emergency"?"emergency":"";
+$("announcement").innerText=a.data().text;}
+if(pay.exists){
+let n=pay.data().number||"0637294016",
+ac=pay.data().account||"42750005000";
+$("showPayNumber").innerText=n;$("showPayAccount").innerText=ac;
+$("adminPayNumberShow").innerText=n;
+$("adminPayAccountShow").innerText=ac;
+$("payInfo").innerText=pay.data().name||"";
+$("payNumber").value=n;$("payAccount").value=ac;
+$("payName").value=pay.data().name||"";}
+}catch(e){console.log(e);}}
+async function requestRide(){
+if(myData.status=="blocked")return alert("Umefungiwa na admin");
+if(!$("fromPlace").value||!$("toPlace").value)return alert("Jaza safari");
+await db.collection("rides").add({passengerId:me.uid,
+passengerName:myData.name,passengerPhone:myData.phone,
+service:service,vehicle:rideVehicle,
+fromPlace:$("fromPlace").value,toPlace:$("toPlace").value,
+price:servicePrice(),status:"pending",createdAt:Date.now()});
+alert("Ombi limetumwa, angalia Oda");goPage("Orders");}
+async function saveMyInfo(){
+let data={name:$("dName").value,phone:$("dPhone").value,
+region:$("dRegion").value,station:$("dStation").value,
+plate:$("dPlate").value,motoType:$("dMotoType").value,
+colour:$("dColour").value,license:$("dLicense").value,
+experience:$("dExperience").value,vehicle:$("dVehicle").value};
+await db.collection("users").doc(me.uid).update(data);
+Object.assign(myData,data);showApp();alert("Taarifa zimehifadhiwa");}
+async function submitPayment(){
+if(!$("paidPhone").value)return alert("Weka namba uliyolipia");
+if(!$("payCode").value)return alert("Weka code ya muamala uliyopata kwenye SMS");
+await db.collection("payments").add({driverId:me.uid,
+driverName:myData.name,driverPhone:myData.phone,
+amount:15000,days:30,method:$("payMethod").value,
+paidPhone:$("paidPhone").value,txCode:$("payCode").value.trim(),
+status:"pending",createdAt:Date.now()});
+$("payCode").value="";
+alert("✅ Code imetumwa kwa admin, subiri athibitishe");}
+function shareLocation(){navigator.geolocation.getCurrentPosition(async p=>{
+await db.collection("users").doc(me.uid).update({
+lat:p.coords.latitude,lng:p.coords.longitude,
+station:$("dStation").value});
+alert("Your location is being shared with customers");},
+()=>alert("Washa GPS na ruhusu location"));}
+async function loadOrders(){
+let s=await db.collection("rides").get();
+$("ordersList").innerHTML="";let found=false;
+s.forEach(d=>{let r=d.data();
+let mine=r.passengerId==me.uid;
+let forDriver=myData.role=="driver"&&r.status=="pending"&&
+myData.status=="active"&&Number(myData.paidUntil)>Date.now();
+if(!mine&&!forDriver&&!isAdmin())return;found=true;
+$("ordersList").innerHTML+=`<div class="card">
+<b>${r.service||"SAFARI"}</b><br>From: ${r.fromPlace}<br>To: ${r.toPlace}<br>
+${new Date(r.createdAt||Date.now()).toLocaleString()}<br>
+Abiria: ${r.passengerName} | ${r.vehicle}<br>
+Hali: <b>${r.status}</b>${r.price?" | TSh "+Number(r.price).toLocaleString():""}
+${r.driverName?`<br>Dereva: ${r.driverName} (${r.plate||""})
+<a class="btn call" href="tel:${r.driverPhone}">📞 Mpigie Dereva</a>`:""}
+${forDriver?`<a class="btn" style="background:#159947" href="tel:${r.passengerPhone}">📞 Mpigie Abiria</a>
+<button class="green" onclick="acceptRide('${d.id}')">Kubali Oda</button>`:""}
+</div>`;});
+if(!found)$("ordersList").innerHTML="Hakuna oda";}
+async function acceptRide(id){
+await db.collection("rides").doc(id).update({status:"accepted",
+driverId:me.uid,driverName:myData.name,
+driverPhone:myData.phone,plate:myData.plate});
+alert("Umepokea oda");loadOrders();}
+async function loadDrivers(){
+let s=await db.collection("users").where("role","==","driver").get();
+$("driversList").innerHTML=s.empty?"Hakuna madereva":"";
+s.forEach(d=>{let u=d.data();if(u.status=="blocked")return;
+let map=(u.lat&&u.lng)?
+`<a class="btn" target="_blank" href="https://www.google.com/maps?q=${u.lat},${u.lng}">📍 Ona Alipo</a>`:"";
+$("driversList").innerHTML+=`<div class="card">
+<b>${u.vehicle=="bajaji"?"🛺":"🏍️"} ${u.name}</b><br>
+${u.plate||"-"} - ${u.station||"-"}, ${u.region||""}<br>
+${u.motoType||""} ${u.colour||""} | Uzoefu: ${u.experience||"-"} miaka<br>
+Hali: <b>${u.status}</b>${map}
+<a class="btn call" href="tel:${u.phone}">📞 Mpigie Dereva</a>
+<a class="btn" style="background:#159947" target="_blank"
+href="https://wa.me/${(u.phone||"").replace(/^0/,"255")}">💬 WhatsApp</a>
+</div>`;});}
+async function sendHelp(){
+if(!$("helpText").value)return;
+await db.collection("support").add({userId:me.uid,name:myData.name,
+text:$("helpText").value,reply:"",createdAt:Date.now()});
+$("helpText").value="";alert("Ujumbe umetumwa");}
+async function loadMyHelp(){
+let s=await db.collection("support").where("userId","==",me.uid).get();
+$("myHelp").innerHTML="";
+s.forEach(d=>{let h=d.data();
+$("myHelp").innerHTML+=`<div class="card">${h.text}
+${h.reply?`<br><b>Admin:</b> ${h.reply}`:"<br><i>Subiri jibu</i>"}</div>`;});}
+async function adminAddUser(){
+if(!$("newName").value||!$("newPhone").value)return alert("Jaza jina na simu");
+await db.collection("users").add({
+name:$("newName").value,phone:$("newPhone").value,
+email:$("newEmail").value.trim().toLowerCase(),
+role:$("newRole").value,vehicle:$("newVehicle").value,
+region:$("newRegion").value,station:$("newStation").value,
+plate:$("newPlate").value,motoType:$("newMotoType").value,
+colour:$("newColour").value,license:$("newLicense").value,
+experience:$("newExperience").value,
+status:$("newRole").value=="driver"?"pending":"active",
+paidUntil:0,createdAt:Date.now()});
+alert("Mtu ameongezwa");loadAdmin();}
+async function loadAdmin(){
+let [users,rides,pays,sup]=await Promise.all([
+db.collection("users").get(),db.collection("rides").get(),
+db.collection("payments").get(),db.collection("support").get()]);
+$("stats").innerHTML=`
+<div class="stat"><b>${users.size}</b>Watumiaji</div>
+<div class="stat"><b>${rides.size}</b>Oda</div>
+<div class="stat"><b>${pays.size}</b>Malipo</div>
+<div class="stat"><b>${sup.size}</b>Msaada</div>`;
+$("allUsers").innerHTML="";users.forEach(d=>{let u=d.data();
+$("allUsers").innerHTML+=`<div class="card">
+<b>${u.name||"-"}</b> (${u.role||"-"})<br>
+Email: ${u.email||"-"}<br>Simu: ${u.phone||"-"}<br>
+${u.role=="driver"?`${u.vehicle||""} ${u.motoType||""} ${u.colour||""}<br>
+Plate: ${u.plate||"-"} | Leseni: ${u.license||"-"}<br>
+${u.region||""} - ${u.station||"-"} | Uzoefu: ${u.experience||"-"}<br>
+Malipo mpaka: ${u.paidUntil?new Date(Number(u.paidUntil)).toLocaleDateString():"-"}<br>`:""}
+Hali: <b>${u.status||"-"}</b>
+<a class="btn call" href="tel:${u.phone||""}">📞 Mpigie</a>
+${u.role=="driver"?`<button onclick="activateDriver('${d.id}')">Activate Siku 30</button>`:""}
+${u.status=="blocked"?
+`<button class="green" onclick="unblockUser('${d.id}','${u.role}')">Fungulia</button>`:
+`<button class="gray" onclick="blockUser('${d.id}')">Fungia</button>`}
+<button class="red" onclick="deleteUser('${d.id}')">Futa Kabisa</button>
+</div>`;});
+$("allPayments").innerHTML="";pays.forEach(d=>{let p=d.data();
+$("allPayments").innerHTML+=`<div class="card"><b>${p.driverName}</b><br>
+TSh ${p.amount} / siku ${p.days||30}<br>
+${p.method||""} | Alipia: ${p.paidPhone||"-"}<br>
+Code: <b>${p.txCode}</b> | ${p.status}
+${p.status=="pending"?`<button class="green" onclick="approvePayment('${d.id}','${p.driverId}')">Thibitisha</button>`:""}</div>`;});
+$("allRides").innerHTML="";rides.forEach(d=>{let r=d.data();
+$("allRides").innerHTML+=`<div class="card"><b>${r.service||"Ride"}</b>
+${r.passengerName}<br>${r.fromPlace} → ${r.toPlace}<br>
+${r.status}${r.price?" | TSh "+Number(r.price).toLocaleString():""}</div>`;});
+$("allSupport").innerHTML="";sup.forEach(d=>{let h=d.data();
+$("allSupport").innerHTML+=`<div class="card"><b>${h.name}</b><br>${h.text}</div>`;});}
+async function saveAnnouncement(){
+await db.collection("settings").doc("announcement").set({
+text:$("annText").value,type:$("annType").value});
+alert("Tangazo limetumwa");loadSettings();}
+async function clearAnnouncement(){
+await db.collection("settings").doc("announcement").set({text:"",type:"normal"});
+$("announcement").classList.add("hide");}
+async function savePrices(){
+await db.collection("settings").doc("prices").set({
+short:Number($("priceShort").value||0),
+order:Number($("priceOrder").value||0),
+long:$("priceLong").value});
+alert("Bei zimehifadhiwa");loadSettings();}
+async function savePayNumber(){
+await db.collection("settings").doc("payment").set({
+number:$("payNumber").value,account:$("payAccount").value,
+name:$("payName").value});
+alert("Account imehifadhiwa");loadSettings();}
+async function approvePayment(pid,uid){
+await db.collection("payments").doc(pid).update({status:"approved"});
+await activateDriver(uid);loadAdmin();}
+async function activateDriver(id){
+await db.collection("users").doc(id).update({status:"active",
+paidUntil:Date.now()+30*24*60*60*1000});alert("Ame-active siku 30");}
+async function blockUser(id){
+await db.collection("users").doc(id).update({status:"blocked",paidUntil:0});
+loadAdmin();}
+async function unblockUser(id,role){
+await db.collection("users").doc(id).update({
+status:role=="driver"?"pending":"active"});loadAdmin();}
+async function deleteUser(id){
+if(!confirm("Una uhakika unamfuta kabisa?"))return;
+await db.collection("users").doc(id).delete();loadAdmin();}
+setMode(true);
+</script></body></html>
